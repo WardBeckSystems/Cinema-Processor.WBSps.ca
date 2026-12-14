@@ -20,10 +20,12 @@ the 7.2.4 goes **around** the RX lines, not through a 13-channel AMS-81. An RX l
 channels 9 to 13 (the four heights and LFE2) would drop on it.
 
 ```
-INPUT ──► M419 ──► wbs-cinema-out (13 ch) ──┬──► its own AES67 transmitter, 13 ch at 125 µs ──► DISTRIBUTION DA
-                                            │        ┌────────────────────────────┐
-                                            └────────┤ RX 1 … 16 · AMS-81 (8 ch)  ├── (not through: around)
+                                                     ┌────────────────────────────┐
+                                                     │ RX 1 … 16 · AMS-81 (8 ch)  │  (not through)
                                                      └────────────────────────────┘
+INPUT ──► M419 ──► wbs-cinema-out (13 ch) ──┐
+                                            └──── around, under the RX lines ────► its own AES67 transmitter,
+                                                                                    13 ch at 125 µs ──► DISTRIBUTION DA
 ```
 
 - The Tap's receivers refuse it (`wbs-receivers` `AROUND_RX`): `POST /api/receiver {kind: "mxl", ref:
