@@ -1,0 +1,32 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The CINEMA rack (Cinema-Processor.WBSps.ca/web/index.ts): the M419, its B-chain and six channel modules.
+   Why a separate file: the face's layout only. Materials and ink come from the theme tokens (views follow theme). */
+.cin-mod { gap: 4px; }
+.cin-screen { display: block; cursor: pointer; min-width: 0; }
+.cin-screen:is(:hover, :focus-visible) { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
+.ir-idle .cin-screen { cursor: default; outline: none; }
+.cin-lbl, .cin-silk, .cin-steer, .cin-lamp { font: 800 0.55rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.03em; color: var(--wbs-ink, #e6eaee); text-align: center; }
+.cin-keys { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.cin-keys .wbs-key { font-size: 0.5rem; min-width: 0; padding-inline: 4px; }
+.cin-noise .wbs-key { flex: 1 0 22%; }
+.cin-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.cin-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cin-knob .wr-pan, .cin-knob .wr-pan .wr-elma { width: 32px; height: 32px; }
+/* the steering lamps: lit = the decoder steers there (lit = live) */
+.cin-steers { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.cin-steer, .cin-lamp { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.4em; border-radius: 2px; background: #1c1f23; box-shadow: inset 0 0 0 1px #000; opacity: 0.8; }
+.cin-steer.lit { background: #12a84e; color: #fff; box-shadow: 0 0 5px #12a84e99; opacity: 1; }
+.cin-lamp.lit { background: #f5a300; color: #111; box-shadow: 0 0 5px #f5a30099; opacity: 1; }
+.cin-red.active { background: #d41e08; color: #fff; }
+/* a level bar: −60 … 0 dBFS, a transform only */
+.cin-bar { --lvl: 0; position: relative; display: block; height: 4px; background: #08090b; border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px #000; }
+.cin-bar > i { position: absolute; inset: 1px; transform: scaleX(var(--lvl)); transform-origin: left; background: linear-gradient(90deg, #12a84e 0%, #12a84e 70%, #d99b00 85%, #d41e08 100%); border-radius: 1px; }
+.cin-vbar { flex: 1 1 0; min-height: 30px; width: 10px; height: auto; align-self: center; }
+.cin-vbar > i { transform: scaleY(var(--lvl)); transform-origin: bottom; background: linear-gradient(0deg, #12a84e 0%, #12a84e 70%, #d99b00 85%, #d41e08 100%); }
+.cin-ch { align-items: center; }
+/* the 31 faders of the B-chain: they give up height first (modules fit the height) */
+.cin-faders { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 1px; }
+.cin-band { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; }
+.cin-fader { writing-mode: vertical-lr; direction: rtl; flex: 1 1 0; min-height: 40px; width: 100%; margin: 0; accent-color: var(--wbs-accent, #f5a300); }
+.cin-silk { font-size: 0.38rem; writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0.8; }
+.cin-error { flex: none; }
