@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "cinema", "minModules": 8, "models": ["M419"], "selectors": {".cin-mod": 8, "[data-cin-mode]": 3, "[data-cin-band]": 31, "[data-cin-mute]": 6}}
+  ],
+  "rust": {"crates": ["wbs-cinema"]},
+  "api": [
+    {"path": "/api/cinema", "keys": ["input", "output", "mode", "eq", "level_db", "mute", "steer", "error"]}
+  ]
+}
