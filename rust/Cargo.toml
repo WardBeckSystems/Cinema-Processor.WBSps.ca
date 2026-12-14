@@ -1,6 +1,6 @@
 [package]
 name = "wbs-cinema"
-description = "M419 Cinema Processor: a matrixed stereo pair (Lt / Rt) decoded to 5.1 (passive or steered), a 31-band B-chain per channel, pink noise per channel; one MXL flow in, wbs-cinema-out (5.1) out"
+description = "M419 Cinema Processor: a matrixed stereo pair (Lt / Rt) decoded to 5.1 … 7.2.4 (passive, steered or through), per output a 31-band B-chain (wbs-bchain), delay, level; pink noise per output; one MXL flow in, wbs-cinema-out (13 channels) out"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
@@ -12,7 +12,9 @@ wbs-log.workspace = true
 wbs-plugin.workspace = true
 wbs-mxl.workspace = true
 wbs-rackio.workspace = true
-# the B-chain's bells and the LFE / surround filters (Ward-Beck-Plugin-Core filter-design, the shared filter sections)
+# the B-chain of each output (the M419B B-Chain EQ, B-Chain-EQ.WBSps.ca)
+wbs-bchain.workspace = true
+# the LFE / surround filters (Ward-Beck-Plugin-Core filter-design, the shared filter sections)
 wbs-filter-design = { git = "https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core" }
 
 [build-dependencies]

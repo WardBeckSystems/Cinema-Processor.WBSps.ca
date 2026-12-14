@@ -39,10 +39,9 @@
 //!   without heights leaves them silent (nothing is made up).
 //! Last, each output's B-chain: 31 third-octave bells (±12 dB), DELAY (0 … 50 ms, the room's alignment), LEVEL, MUTE.
 
-use wbs_filter_design::biquad::{Cascade, Coef};
+use wbs_bchain::BChain;
+use wbs_filter_design::biquad::Cascade;
 use wbs_filter_design::proto::{self, Family, Kind};
-use wbs_filter_design::rbj::{self, Shape};
-use wbs_filter_design::THIRD_OCTAVES;
 
 /// The number of outputs. Why: 7.2.4 = seven bed, two LFE, four heights.
 pub const N: usize = 13;
@@ -68,10 +67,8 @@ const RTR: usize = 11;
 const LFE2: usize = 12;
 /// −3 dB. Why: every fold and share keeps the power.
 const K: f64 = std::f64::consts::FRAC_1_SQRT_2;
-/// The bands of each channel's B-chain. Why: the GEQ-31, third octaves 20 Hz … 20 kHz.
-pub const BANDS: usize = 31;
-/// The B-chain gain range, dB. Why: a room correction, not a tone control.
-pub const EQ_DB: f64 = 12.0;
+/// The bands of each output's B-chain and their gain range: the M419B's (wbs-bchain).
+pub use wbs_bchain::{BANDS, EQ_DB};
 /// The longest surround delay, ms.
 pub const MAX_DELAY_MS: f64 = 30.0;
 /// The longest output DELAY, ms. Why: about 17 m of room to align.
@@ -316,7 +313,7 @@ pub struct Cinema {
     /// each output's DELAY line, and its write position
     out_line: Vec<Vec<f64>>,
     ow: usize,
-    bchain: Vec<Cascade>,
+    bchain: Vec<BChain>,
     pink: Pink,
     t: u64,
     /// the steering gains now (aL, aR, aC, aS), for the face
@@ -330,7 +327,7 @@ impl Cinema {
     pub fn new(s: Settings, rate: u32) -> Cinema {
         let mut c = Cinema {
             s, rate: 0, env: [Env::default(); 4], k_env: 0.0, lfe: Cascade::new(2), surround_lp: Cascade::new(1), line: Vec::new(), w: 0,
-            out_line: Vec::new(), ow: 0, bchain: (0..N).map(|_| Cascade::new(BANDS)).collect(), pink: Pink::new(), t: 0, steer: [0.0; 4],
+            out_line: Vec::new(), ow: 0, bchain: (0..N).map(|_| BChain::new(rate)).collect(), pink: Pink::new(), t: 0, steer: [0.0; 4],
             peak: [0.0; N],
         };
         c.set_rate(rate);
@@ -353,20 +350,14 @@ impl Cinema {
 
     /// Takes new settings into the B-chain. Why: the API changes the gains while audio runs (Cascade keeps its state).
     pub fn apply(&mut self) {
-        let fs = self.rate as f64;
-        let q = rbj::q_of_width(1.0 / 3.0);
-        for (ch, cas) in self.bchain.iter_mut().enumerate() {
-            let secs: Vec<Coef> = (0..BANDS)
-                .filter(|&b| self.s.eq[ch][b].abs() > 1e-6 && THIRD_OCTAVES[b] < fs * 0.45)
-                .map(|b| rbj::section_matched(Shape::Bell, THIRD_OCTAVES[b], q, self.s.eq[ch][b], fs))
-                .collect();
-            cas.set(&secs);
+        for (ch, b) in self.bchain.iter_mut().enumerate() {
+            b.set(&self.s.eq[ch], self.rate);
         }
     }
 
     /// Gives the B-chain's response of output `ch` at `hz`, dB. Why: the face draws it; the tests check it.
     pub fn eq_db(&self, ch: usize, hz: f64) -> f64 {
-        wbs_filter_design::biquad::db(self.bchain[ch].coefs(), hz, self.rate as f64)
+        self.bchain[ch].db(hz)
     }
 
     /// The outputs the noise steps round: those the FORMAT plays. Why: CYCLE walks the room's loudspeakers only.
@@ -467,7 +458,7 @@ impl Cinema {
             let o = &mut out[c];
             let mut w = ow;
             for x in o.iter_mut() {
-                line[w] = self.bchain[c].run(0, *x);
+                line[w] = self.bchain[c].run(*x);
                 *x = line[(w + ol - dl) % ol] * g;
                 w = (w + 1) % ol;
             }
