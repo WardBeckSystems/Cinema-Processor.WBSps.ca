@@ -17,7 +17,7 @@
 
 import { dotName } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
-import { ELMA_KNOB } from '../../src/modules/elma-knob';
+import { elmaKnobSvg } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
 import { cinema, CHANNELS, CENTRES, BANDS, EQ_DB, MAX_DELAY_MS } from './cinema';
 import './cinema.css';
@@ -34,9 +34,12 @@ const idle = (): string => (cinema.online ? '' : ' ir-idle');
 const rot = (v: number, lo: number, hi: number): number => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 270 - 135;
 /** A band's centre as the silk shows it (20, 1K, 12K5). */
 const hz = (f: number): string => (f >= 1000 ? `${f / 1000}`.replace('.', 'K').replace(/^(\d+)$/, '$1K') : `${f}`);
-/** An Elma knob over a range input. */
-const knob = (key: string, v: number, lo: number, hi: number, step: number, label: string): string =>
-  `<div class="cin-knob"><div class="wr-pan" style="--rot:${rot(v, lo, hi)}deg">${ELMA_KNOB}
+/**
+ * An Elma knob over a range input, its cap by the kind of parameter, as on every new DSP face (user, 2026-12-13: "give
+ * the parameters coloured knob caps"): time yellow (SURROUND DELAY), level white (NOISE LEVEL, each channel's LEVEL).
+ */
+const knob = (key: string, v: number, lo: number, hi: number, step: number, label: string, cap: 'yellow' | 'white'): string =>
+  `<div class="cin-knob"><div class="wr-pan" style="--rot:${rot(v, lo, hi)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(cap)}</span>
     <input type="range" class="wr-mix-pan" data-cin-knob="${key}" min="${lo}" max="${hi}" step="${step}" value="${v}" aria-label="${label}" title="${label} (double-click: default)"${cinema.online ? '' : ' disabled'}></div>
     <span class="cin-lbl">${label}</span></div>`;
 /** A key: lit when `on`. */
@@ -53,9 +56,9 @@ function mainHtml(): string {
     <div class="wbs-mod-grp" data-title="INPUT"><span class="cin-screen" data-cin-in role="button" tabindex="0" title="${esc(m.input.flow ? `${m.input.flow}, ${m.input.channels} ch: click to pick` : 'click to pick a flow (Lt / Rt, or a 5.1 for THROUGH)')}">${dotName(name, 16, '', m.input.flow ? 'green' : 'red')}</span><i class="cin-bar" data-cin-bar="in"><i></i></i></div>
     <div class="wbs-mod-grp" data-title="MODE"><div class="cin-keys">${(['passive', 'steered', 'through'] as const).map((w) => key(`data-cin-mode="${w}"`, w.toUpperCase(), m.mode === w, w === 'passive' ? 'PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference' : w === 'steered' ? 'STEERED: what leaks is cancelled, each source in its own channel' : 'THROUGH: a 5.1 input passes (B-chain and levels only)')).join('')}</div>
       <div class="cin-steers" aria-label="where the decoder steers">${steer}</div></div>
-    <div class="wbs-mod-grp" data-title="SURROUND DELAY"><div class="cin-row">${dotName(`${m.surround_ms.toFixed(1)} MS`, 8)}${knob('surround_ms', m.surround_ms, 0, MAX_DELAY_MS, 0.5, 'DELAY')}</div></div>
+    <div class="wbs-mod-grp" data-title="SURROUND DELAY"><div class="cin-row">${dotName(`${m.surround_ms.toFixed(1)} MS`, 8)}${knob('surround_ms', m.surround_ms, 0, MAX_DELAY_MS, 0.5, 'DELAY', 'yellow')}</div></div>
     <div class="wbs-mod-grp" data-title="PINK NOISE"><div class="cin-keys cin-noise">${noises}</div>
-      <div class="cin-row">${dotName(`${m.noise_db.toFixed(1)} DBFS`, 10)}${knob('noise_db', m.noise_db, -60, 0, 0.5, 'LEVEL')}</div></div>
+      <div class="cin-row">${dotName(`${m.noise_db.toFixed(1)} DBFS`, 10)}${knob('noise_db', m.noise_db, -60, 0, 0.5, 'LEVEL', 'white')}</div></div>
     ${m.error ? `<div class="cin-error" title="${esc(m.error)}">${dotName(m.error.toUpperCase(), 16, '', 'red')}</div>` : ''}
     <div class="wbs-mod-does">CINEMA PROCESSOR</div></section>`;
 }
@@ -79,7 +82,7 @@ function chanHtml(c: number): string {
   return `<section class="wbs-mod cin-mod cin-ch${idle()}" aria-label="M419 ${n}">${top}
     ${dotName(n, 4, '', m.mute[c] ? 'red' : 'green')}
     <i class="cin-bar cin-vbar" data-cin-bar="o${c}"><i></i></i>
-    ${knob(`level_${c}`, m.level_db[c] ?? 0, -40, 12, 0.5, 'LEVEL')}
+    ${knob(`level_${c}`, m.level_db[c] ?? 0, -40, 12, 0.5, 'LEVEL', 'white')}
     ${dotName(`${(m.level_db[c] ?? 0).toFixed(1)}`, 5)}
     <span class="cin-lamp${noisy ? ' lit' : ''}" title="PINK NOISE ${noisy ? 'on' : 'off'}">NOISE</span>
     ${key(`data-cin-mute="${c}"`, 'MUTE', !!m.mute[c], `MUTE ${n} (lit: muted)`, true)}
