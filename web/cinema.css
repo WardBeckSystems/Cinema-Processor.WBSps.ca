@@ -36,6 +36,9 @@
 /* PINK NOISE: the ring beside the big LEVEL knob (the DR's barrel knob, drawn by panelHtml) */
 .cin-noise-row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 0.8em; }
 .cin-noise-row > .dm-step { margin-top: 0; }
+/* the PINK NOISE ring keeps its 8em: the main module is two wide, and a ring screen across it (dot-name.css sticky east
+   west, Signal-Presence#1) would be as tall as the NOISE LEVEL panel under it and push the module past its foot */
+.cin-noise-row .dm-step :is(.dm-step-scr, .dm-step-keys) { max-width: 8em; }
 /* as big as the DR knob of the meter bridge (user, 2026-12-13): the barrel about 100 px across */
 .cin-big { flex: none; width: 100%; height: 210px; display: flex; touch-action: none; }
 .cin-error { flex: none; }
