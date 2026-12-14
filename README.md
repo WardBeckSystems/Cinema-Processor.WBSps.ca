@@ -6,12 +6,32 @@ level) on each of the thirteen outputs and pink noise to align the room.
 
 From the DSP Modules Audit of 2026-12-13 (2026|59), item 3.7
 ([XTM.WBSps.ca#144](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/144)). It stands in the XTM's
-MONITORING ▸ CINEMA rack. Meter its output on an AMS-81.
+MONITORING ▸ CINEMA rack. Its output meters on the face's own bars (one per output).
 
 7.2.4 (2026-12-13, 2026|59): thirteen outputs, L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr. The flow
 `wbs-cinema-out` always carries all thirteen, in the order L R C LFE1 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr LFE2: its
-first 6 channels are a 5.1, its first 8 a 7.1, its first 12 a 7.1.4, so any 5.1 reader (the AMS-81's Lo/Ro) reads it
-right. The FORMAT says which outputs play; the others are silent.
+first 6 channels are a 5.1, its first 8 a 7.1, its first 12 a 7.1.4, so any 5.1 or 7.1 reader reads it right. The
+FORMAT says which outputs play; the others are silent.
+
+## Where the 7.2.4 goes: around the RX lines
+
+The owner's decision of 2026-12-14 ([XTM.WBSps.ca#148](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/148)):
+the 7.2.4 goes **around** the RX lines, not through a 13-channel AMS-81. An RX line's AMS-81 has 8 strips, so
+channels 9 to 13 (the four heights and LFE2) would drop on it.
+
+```
+INPUT ──► M419 ──► wbs-cinema-out (13 ch) ──┬──► its own AES67 transmitter, 13 ch at 125 µs ──► DISTRIBUTION DA
+                                            │        ┌────────────────────────────┐
+                                            └────────┤ RX 1 … 16 · AMS-81 (8 ch)  ├── (not through: around)
+                                                     └────────────────────────────┘
+```
+
+- The Tap's receivers refuse it (`wbs-receivers` `AROUND_RX`): `POST /api/receiver {kind: "mxl", ref:
+  "wbs-cinema-out"}` answers with the reason. The XTM's RX pickers do not list it (WebRouter `AROUND_RX`).
+- It leaves whole on its own AES67 transmitter (`wbs-aes67` `on_demand`), which a DA of the DISTRIBUTION rack can
+  give eight more names; any reader of the MXL flow takes it too.
+- The M419's own bars (one per output, in pairs) meter it.
+- The SCHEMATIC's SIGNAL FLOW sheet draws it so: the M419, its wire around the RX LINES block, to the 7.2.4 OUT.
 
 ## Controls
 

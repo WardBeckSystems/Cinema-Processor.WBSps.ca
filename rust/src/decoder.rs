@@ -48,7 +48,7 @@ pub const N: usize = 13;
 /// The thirteen outputs, in the order of the flow. Why: the names on the face, the API and the meters.
 ///
 /// The order keeps the usual layouts as its first channels: the first 6 are a 5.1 (L R C LFE Ls Rs), the first 8 a 7.1,
-/// the first 12 a 7.1.4; LFE2 comes last. Why: the AMS-81's Lo/Ro, the insert racks and any 5.1 reader of the flow
+/// the first 12 a 7.1.4; LFE2 comes last. Why: the insert racks and any 5.1 / 7.1 reader of the flow
 /// read it right; the face shows the outputs in the room's order (L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr).
 pub const CHANNELS: [&str; N] = ["L", "R", "C", "LFE1", "LSS", "RSS", "LRS", "RRS", "LTF", "RTF", "LTR", "RTR", "LFE2"];
 /// The indices of the outputs. Why: the rules below name them.

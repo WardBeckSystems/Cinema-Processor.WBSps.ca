@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use wbs_mxl::{engine, MxlFlow};
 use wbs_rackio::{lock, Reader, MAX_BLOCK, MAX_CHANNELS, RING_S};
 
-/// Makes the 13-channel output flow (L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr; the FORMAT's outputs play). Why: the AMS-81, the router and the monitors read it.
+/// Makes the 13-channel output flow (L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr; the FORMAT's outputs play). Why: its AES67 transmitter, the DAs and the monitors read it, around the RX lines.
 fn make_out() -> Arc<MxlFlow> {
     let e = engine();
     let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), OUT_FLOW, "M419 CINEMA 7.2.4", RATE, N, RATE as usize * RING_S, 256, "rack"));

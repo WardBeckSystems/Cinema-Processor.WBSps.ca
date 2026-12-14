@@ -4,10 +4,12 @@
 //! up-mixes archive matrixed stereo to 5.1.
 //!
 //! One input, any MXL flow (2 channels: Lt / Rt; 6: a 5.1 for THROUGH; 1: mono into C); one output, the MXL flow
-//! `wbs-cinema-out` (5.1: L R C LFE Ls Rs). Between them (decoder.rs): the decoder (PASSIVE or STEERED), the surround
+//! `wbs-cinema-out` (13 channels, 7.2.4). Between them (decoder.rs): the decoder (PASSIVE or STEERED), the surround
 //! delay and the LFE, the pink noise per channel, the B-chain (31 third-octave bells per channel, as the M402G's
 //! bands), each channel's LEVEL and MUTE. Built from the M826's engine (inputs read by wbs-rackio, the output written
-//! as an MXL flow, the settings in a JSON beside the log). Meter it on an AMS-81 (5.1).
+//! as an MXL flow, the settings in a JSON beside the log). The flow goes around the RX lines (XTM.WBSps.ca#148,
+//! 2026-12-14: an AMS-81 has 8 strips, the 7.2.4 has 13): the Tap's receivers refuse it, it leaves whole on its own
+//! AES67 transmitter (13 channels at 125 µs), and the face's own bars meter it.
 //!
 //! Files: decoder.rs (the signal), worker.rs (the thread), store.rs (cinema.json), plugin.rs (the host: route, signal
 //! path, parameters).
@@ -31,7 +33,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use wbs_rackio::lock;
 
-/// The output flow. Why: the worker writes it; the AMS-81, the router and the signal path find it by this id.
+/// The output flow. Why: the worker writes it; its AES67 transmitter, the DAs and the signal path find it by this id (the
+/// RX lines refuse it: it goes around them).
 pub const OUT_FLOW: &str = "wbs-cinema-out";
 /// The rate the processor runs at. Why: the house rate of every rack.
 pub const RATE: u32 = 48000;
