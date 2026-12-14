@@ -2,6 +2,8 @@
 /* The CINEMA rack (Cinema-Processor.WBSps.ca/web/index.ts): the M419, its B-chain and six channel modules.
    Why a separate file: the face's layout only. Materials and ink come from the theme tokens (views follow theme). */
 .cin-mod { gap: 4px; }
+/* room above each group for its title (the titles sit over the group) */
+.cin-main .wbs-mod-grp { margin-top: 0.8em; }
 .cin-screen { display: block; cursor: pointer; min-width: 0; }
 .cin-screen:is(:hover, :focus-visible) { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
 .ir-idle .cin-screen { cursor: default; outline: none; }

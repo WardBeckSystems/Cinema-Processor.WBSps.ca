@@ -53,7 +53,7 @@ function mainHtml(): string {
     <div class="wbs-mod-grp" data-title="INPUT"><span class="cin-screen" data-cin-in role="button" tabindex="0" title="${esc(m.input.flow ? `${m.input.flow}, ${m.input.channels} ch: click to pick` : 'click to pick a flow (Lt / Rt, or a 5.1 for THROUGH)')}">${dotName(name, 16, '', m.input.flow ? 'green' : 'red')}</span><i class="cin-bar" data-cin-bar="in"><i></i></i></div>
     <div class="wbs-mod-grp" data-title="MODE"><div class="cin-keys">${(['passive', 'steered', 'through'] as const).map((w) => key(`data-cin-mode="${w}"`, w.toUpperCase(), m.mode === w, w === 'passive' ? 'PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference' : w === 'steered' ? 'STEERED: what leaks is cancelled, each source in its own channel' : 'THROUGH: a 5.1 input passes (B-chain and levels only)')).join('')}</div>
       <div class="cin-steers" aria-label="where the decoder steers">${steer}</div></div>
-    <div class="wbs-mod-grp cin-row" data-title="SURROUND">${dotName(`${m.surround_ms.toFixed(1)} MS`, 8)}${knob('surround_ms', m.surround_ms, 0, MAX_DELAY_MS, 0.5, 'DELAY')}</div>
+    <div class="wbs-mod-grp" data-title="SURROUND DELAY"><div class="cin-row">${dotName(`${m.surround_ms.toFixed(1)} MS`, 8)}${knob('surround_ms', m.surround_ms, 0, MAX_DELAY_MS, 0.5, 'DELAY')}</div></div>
     <div class="wbs-mod-grp" data-title="PINK NOISE"><div class="cin-keys cin-noise">${noises}</div>
       <div class="cin-row">${dotName(`${m.noise_db.toFixed(1)} DBFS`, 10)}${knob('noise_db', m.noise_db, -60, 0, 0.5, 'LEVEL')}</div></div>
     ${m.error ? `<div class="cin-error" title="${esc(m.error)}">${dotName(m.error.toUpperCase(), 16, '', 'red')}</div>` : ''}
