@@ -23,11 +23,16 @@ right. The FORMAT says which outputs play; the others are silent.
 | SURROUND DELAY | 0 … 30 ms | Ls / Rs late (15 to start), so the front stays in front |
 | PINK NOISE | OFF, L … RTR, CYCLE | on one output, or round the FORMAT's outputs (4 s each) |
 | NOISE LEVEL | −60 … 0 dBFS RMS | the noise's level |
-| B-CHAIN | 31 third-octave bands, ±12 dB | per output |
+| B-CHAIN | 31 third-octave bands, ±12 dB | per output, on the [M419B B-Chain EQ](https://github.com/WardBeckSystems/B-Chain-EQ.WBSps.ca) beside it (crate `wbs-bchain`) |
 | DELAY | 0 … 50 ms | per output: the room's alignment |
 | LEVEL, MUTE | −40 … +12 dB | per output |
 
 The four steering lamps (L R C S) show where the decoder hears the sound.
+
+The face: the M419 (two units: INPUT, MODE and the steering lamps, FORMAT, SURROUND DELAY, the PINK NOISE ring and
+its big LEVEL knob), then the outputs in pairs, one unit each (L R · C · LFE1 LFE2 · Lss Rss · Lrs Rrs · Ltf Rtf ·
+Ltr Rtr: the pair's bars, each output's LEVEL, DELAY, noise lamp and MUTE; dim when the FORMAT lacks it). The second
+rack holds the three M419Bs (FRONT, SURROUND, HEIGHTS).
 
 ## How it works
 

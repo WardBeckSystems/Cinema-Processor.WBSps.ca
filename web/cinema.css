@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* The CINEMA rack (Cinema-Processor.WBSps.ca/web/index.ts): the M419, its B-chain and six channel modules.
+/* The CINEMA rack (Cinema-Processor.WBSps.ca/web/index.ts): the M419 and its output modules in pairs (7.2.4).
    Why a separate file: the face's layout only. Materials and ink come from the theme tokens (views follow theme). */
 .cin-mod { gap: 4px; }
 /* room above each group for its title (the titles sit over the group) */
@@ -10,7 +10,7 @@
 .cin-lbl, .cin-silk, .cin-steer, .cin-lamp { font: 800 0.55rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.03em; color: var(--wbs-ink, #e6eaee); text-align: center; }
 .cin-keys { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
 .cin-keys .wbs-key { font-size: 0.5rem; min-width: 0; padding-inline: 4px; }
-.cin-noise .wbs-key { flex: 1 0 22%; }
+.cin-fmt .wbs-key { flex: 1 0 17%; }
 .cin-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .cin-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .cin-knob .wr-pan, .cin-knob .wr-pan .wr-elma { width: 32px; height: 32px; }
@@ -23,12 +23,19 @@
 /* a level bar: −60 … 0 dBFS, a transform only */
 .cin-bar { --lvl: 0; position: relative; display: block; height: 4px; background: #08090b; border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px #000; }
 .cin-bar > i { position: absolute; inset: 1px; transform: scaleX(var(--lvl)); transform-origin: left; background: linear-gradient(90deg, #12a84e 0%, #12a84e 70%, #d99b00 85%, #d41e08 100%); border-radius: 1px; }
-.cin-vbar { flex: 1 1 0; min-height: 30px; width: 10px; height: auto; align-self: center; }
-.cin-vbar > i { transform: scaleY(var(--lvl)); transform-origin: bottom; background: linear-gradient(0deg, #12a84e 0%, #12a84e 70%, #d99b00 85%, #d41e08 100%); }
-.cin-ch { align-items: center; }
-/* the 31 faders of the B-chain: they give up height first (modules fit the height) */
-.cin-faders { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 1px; }
-.cin-band { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; }
-.cin-fader { writing-mode: vertical-lr; direction: rtl; flex: 1 1 0; min-height: 40px; width: 100%; margin: 0; accent-color: var(--wbs-accent, #f5a300); }
-.cin-silk { font-size: 0.38rem; writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0.8; }
+/* an output module: the pair's micro POD-22 bars on top (meters in pairs), a column per output under them */
+.cin-ch { align-items: stretch; }
+.cin-bars { flex: 1 1 0; min-height: 52px; max-height: 220px; height: auto; }
+/* C alone: its column as wide as one of a pair's */
+.cin-outs > .cin-out:only-child { flex: 0 1 50%; }
+.cin-outs { display: flex; gap: 4px; justify-content: center; }
+.cin-out { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cin-out .dm-name { width: 100%; }
+/* an output the room's FORMAT does not play: dim (its settings are kept) */
+.cin-out.cin-off { opacity: 0.42; }
+/* PINK NOISE: the ring beside the big LEVEL knob (the DR's barrel knob, drawn by panelHtml) */
+.cin-noise-row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 0.8em; }
+.cin-noise-row > .dm-step { margin-top: 0; }
+/* as big as the DR knob of the meter bridge (user, 2026-12-13): the barrel about 100 px across */
+.cin-big { flex: none; width: 100%; height: 210px; display: flex; touch-action: none; }
 .cin-error { flex: none; }

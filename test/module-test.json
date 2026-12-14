@@ -1,9 +1,9 @@
 {
   "views": [
-    {"view": "cinema", "minModules": 8, "models": ["M419"], "selectors": {".cin-mod": 8, "[data-cin-mode]": 3, "[data-cin-band]": 31, "[data-cin-mute]": 6}}
+    {"view": "cinema", "minModules": 8, "models": ["M419"], "selectors": {".cin-mod": 8, "[data-cin-mode]": 3, "[data-cin-format]": 5, "[data-cin-mute]": 13, "[data-cin-knob^=\"delay_\"]": 13, "[data-cin-bars]": 7}}
   ],
   "rust": {"crates": ["wbs-cinema"]},
   "api": [
-    {"path": "/api/cinema", "keys": ["input", "output", "mode", "eq", "level_db", "mute", "steer", "error"]}
+    {"path": "/api/cinema", "keys": ["input", "output", "mode", "format", "eq", "level_db", "delay_ms", "mute", "steer", "error"]}
   ]
 }
