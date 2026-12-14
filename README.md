@@ -1,24 +1,31 @@
 # M419 Cinema Processor
 
 A screening room's processor for the Ward-Beck XTM and the Ward-Beck Audio Tap, and the part of it a broadcaster
-uses: the surround decoder that up-mixes archive matrixed stereo (Lt / Rt) to 5.1. Then a B-chain equaliser on each
-of the six loudspeakers and pink noise to align the room.
+uses: the surround decoder that up-mixes archive matrixed stereo (Lt / Rt) to 5.1 … 7.2.4. Then a B-chain (EQ, delay,
+level) on each of the thirteen outputs and pink noise to align the room.
 
 From the DSP Modules Audit of 2026-12-13 (2026|59), item 3.7
 ([XTM.WBSps.ca#144](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/144)). It stands in the XTM's
-MONITORING ▸ CINEMA rack. Meter its output on an AMS-81 (5.1).
+MONITORING ▸ CINEMA rack. Meter its output on an AMS-81.
+
+7.2.4 (2026-12-13, 2026|59): thirteen outputs, L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr. The flow
+`wbs-cinema-out` always carries all thirteen, in the order L R C LFE1 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr LFE2: its
+first 6 channels are a 5.1, its first 8 a 7.1, its first 12 a 7.1.4, so any 5.1 reader (the AMS-81's Lo/Ro) reads it
+right. The FORMAT says which outputs play; the others are silent.
 
 ## Controls
 
 | Control | Range | What it does |
 |---------|-------|--------------|
-| INPUT | any MXL flow | 2 channels: Lt / Rt; 6: a 5.1 (THROUGH); 1: mono into C |
-| MODE | PASSIVE · STEERED · THROUGH | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference; STEERED: what leaks is cancelled, each source in its own channel; THROUGH: a 5.1 passes |
+| INPUT | any MXL flow | 2 channels: Lt / Rt; 6 / 8 / 10 / 12 / 13: a 5.1 / 7.1 / 5.1.4 / 7.1.4 / 7.2.4 (THROUGH); 1: mono into C |
+| MODE | PASSIVE · STEERED · THROUGH | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference; STEERED: what leaks is cancelled, each source in its own channel; THROUGH: a multichannel input passes, fitted to the FORMAT |
+| FORMAT | 5.1 · 7.1 · 5.1.4 · 7.1.4 · 7.2.4 | the room's loudspeakers: which outputs play |
 | SURROUND DELAY | 0 … 30 ms | Ls / Rs late (15 to start), so the front stays in front |
-| PINK NOISE | OFF, L … RS, CYCLE | on one channel, or round the six (4 s each) |
+| PINK NOISE | OFF, L … RTR, CYCLE | on one output, or round the FORMAT's outputs (4 s each) |
 | NOISE LEVEL | −60 … 0 dBFS RMS | the noise's level |
-| B-CHAIN | 31 third-octave bands, ±12 dB | per channel |
-| LEVEL, MUTE | −40 … +12 dB | per channel |
+| B-CHAIN | 31 third-octave bands, ±12 dB | per output |
+| DELAY | 0 … 50 ms | per output: the room's alignment |
+| LEVEL, MUTE | −40 … +12 dB | per output |
 
 The four steering lamps (L R C S) show where the decoder hears the sound.
 
@@ -26,13 +33,19 @@ The four steering lamps (L R C S) show where the decoder hears the sound.
 
 `rust/src/decoder.rs`: the matrix Lt = L + 0.707 C + 0.707 S, Rt = R + 0.707 C − 0.707 S, decoded passively, then
 steered from the envelopes of Lt, Rt, their sum and their difference (two dominances, four steering gains). Ls and Rs
-from S (−3 dB each), delayed and low passed at 7 kHz; the LFE from the sum low passed at 120 Hz (4th order). Then the
-B-chain (bells from Ward-Beck-Plugin-Core's filter-design, the M402G's bands), LEVEL and MUTE.
+from S (−3 dB each), delayed and low passed at 7 kHz, shared with equal power by the side's surround outputs of the
+FORMAT (side, rear, top front, top rear); the LFE from the sum low passed at 120 Hz (4th order), on LFE2 too in 7.2.4.
+
+THROUGH fits the input's layout to the FORMAT. Down: absent heights fold into the bed (top front into L / R, top rear
+into the rears, or the sides without rears, each −3 dB); absent rears into the sides (−3 dB); an absent LFE2 into
+LFE1 (−3 dB). Up: sides without rears are shared with the rears (−3 dB each); one LFE feeds both subwoofers; no
+heights are made up from a bed. Then each output's B-chain (bells from Ward-Beck-Plugin-Core's filter-design, the
+M402G's bands), DELAY, LEVEL and MUTE.
 
 ## Layout
 
 - `rust/`: the Tap plugin, crate `wbs-cinema` (in the Audio Tap's workspace; its own process `cinema`):
-  `GET` / `POST /api/cinema`, the output flow `wbs-cinema-out` (5.1), the settings in `cinema.json`.
+  `GET` / `POST /api/cinema`, the output flow `wbs-cinema-out` (13 channels), the settings in `cinema.json`.
 - `web/`: the face (index.ts, cinema.ts, cinema.css), for the XTM.
 - [TEST.md](TEST.md), [test/module-test.json](test/module-test.json): the tests.
 

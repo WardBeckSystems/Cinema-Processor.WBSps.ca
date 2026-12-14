@@ -1,22 +1,22 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The thread of the M419: it reads the input, decodes and equalises it (decoder.rs) and writes the 5.1 output.
+//! The thread of the M419: it reads the input, decodes and equalises it (decoder.rs) and writes the 13-channel output.
 //!
 //! Why a separate file: lib.rs holds the state and the API; this file is the loop (the M826's worker, one input and
 //! one six-channel output).
 
-use crate::{rack, Cinema, OUT_FLOW, RATE, REV, SET_REV};
+use crate::{rack, Cinema, N, OUT_FLOW, RATE, REV, SET_REV};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use wbs_mxl::{engine, MxlFlow};
 use wbs_rackio::{lock, Reader, MAX_BLOCK, MAX_CHANNELS, RING_S};
 
-/// Makes the 5.1 output flow. Why: the AMS-81, the router and the monitors read it.
+/// Makes the 13-channel output flow (L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr; the FORMAT's outputs play). Why: the AMS-81, the router and the monitors read it.
 fn make_out() -> Arc<MxlFlow> {
     let e = engine();
-    let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), OUT_FLOW, "M419 CINEMA 5.1", RATE, 6, RATE as usize * RING_S, 256, "rack"));
+    let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), OUT_FLOW, "M419 CINEMA 7.2.4", RATE, N, RATE as usize * RING_S, 256, "rack"));
     wbs_mxl::register_flow(f.clone());
-    wbs_log::info("cinema", &format!("writing {OUT_FLOW} (5.1)"));
+    wbs_log::info("cinema", &format!("writing {OUT_FLOW} (7.2.4, {N} channels)"));
     f
 }
 
@@ -31,7 +31,7 @@ pub(crate) fn worker() {
     let mut cursor = 0usize;
     let mut tries = Instant::now() - Duration::from_secs(10);
     let mut quiet = Instant::now();
-    let mut buf: [Vec<f64>; 6] = Default::default();
+    let mut buf: [Vec<f64>; N] = Default::default();
     loop {
         let r_now = REV.load(Ordering::Acquire);
         if r_now != rev {

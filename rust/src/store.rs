@@ -15,9 +15,10 @@ fn file() -> PathBuf {
 pub(crate) fn save() {
     let st = status();
     let v = json!({
-        "flow": st["input"]["flow"], "mode": st["mode"], "surround_ms": st["surround_ms"], "noise": "off",
+        "flow": st["input"]["flow"], "mode": st["mode"], "format": st["format"], "surround_ms": st["surround_ms"], "noise": "off",
         "noise_db": st["noise_db"], "eq": st["eq"],
         "level_db": crate::CHANNELS.iter().enumerate().map(|(c, n)| (n.to_string(), st["level_db"][c].clone())).collect::<Map<String, Value>>(),
+        "delay_ms": crate::CHANNELS.iter().enumerate().map(|(c, n)| (n.to_string(), st["delay_ms"][c].clone())).collect::<Map<String, Value>>(),
         "mute": crate::CHANNELS.iter().enumerate().map(|(c, n)| (n.to_string(), st["mute"][c].clone())).collect::<Map<String, Value>>(),
     });
     let f = file();

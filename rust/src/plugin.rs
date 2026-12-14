@@ -47,6 +47,7 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     let st = crate::status();
     let f = st["input"]["flow"].as_str().unwrap_or("").to_string();
     let mode = st["mode"].as_str().unwrap_or("").to_uppercase();
+    let format = st["format"].as_str().unwrap_or("5.1").to_string();
     let noise = st["noise"].as_str().unwrap_or("off").to_string();
     let mut h = Hop::new();
     if f.is_empty() && noise == "off" {
@@ -55,14 +56,14 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     if !f.is_empty() {
         h = h.flow(f);
     }
-    h = h.step(format!("M419 {mode} decoder to 5.1"));
+    h = h.step(format!("M419 {mode} to {format}"));
     if noise != "off" {
         h = h.step(format!("PINK NOISE on {}", noise.to_uppercase()));
     }
-    Some(h.step("M419 B-chain (31 bands per channel), LEVEL, MUTE"))
+    Some(h.step("M419 B-chain (31 bands per output), DELAY, LEVEL, MUTE"))
 }
 
-/// Gives the parameters: the input, MODE, SURROUND DELAY, NOISE and its level, each channel's LEVEL and MUTE. Why:
+/// Gives the parameters: the input, MODE, SURROUND DELAY, NOISE and its level, each output's LEVEL, DELAY and MUTE, the FORMAT. Why:
 /// IS-12, IS-07, RPC, the Stream Deck and LOGIC reach every control (the B-chain's 186 bands are the face's).
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
@@ -72,11 +73,13 @@ pub fn params() -> Vec<wbs_plugin::params::Param> {
         Param::text(M, "cinema/input", "M419 · INPUT").read(A, "/input/flow").write(A, r#"{"flow": $v}"#).on_air(),
         Param::options(M, "cinema/mode", "M419 · MODE", &["passive", "steered", "through"]).read(A, "/mode").write(A, r#"{"mode": $v}"#).on_air(),
         Param::number(M, "cinema/surround", "M419 · SURROUND DELAY", 0.0, crate::MAX_DELAY_MS, "ms", 0.5).read(A, "/surround_ms").write(A, r#"{"surround_ms": $v}"#),
-        Param::options(M, "cinema/noise", "M419 · PINK NOISE", &["off", "L", "R", "C", "LFE", "LS", "RS", "cycle"]).read(A, "/noise").write(A, r#"{"noise": $v}"#).on_air(),
+        Param::options(M, "cinema/format", "M419 · FORMAT", &crate::Format::ALL.map(crate::Format::word)).read(A, "/format").write(A, r#"{"format": $v}"#).on_air(),
+        Param::options(M, "cinema/noise", "M419 · PINK NOISE", &["off", "L", "R", "C", "LFE1", "LSS", "RSS", "LRS", "RRS", "LTF", "RTF", "LTR", "RTR", "LFE2", "cycle"]).read(A, "/noise").write(A, r#"{"noise": $v}"#).on_air(),
         Param::number(M, "cinema/noise_level", "M419 · NOISE LEVEL", -60.0, 0.0, "dBFS", 0.5).read(A, "/noise_db").write(A, r#"{"noise_db": $v}"#),
     ];
     for (c, n) in crate::CHANNELS.iter().enumerate() {
         v.push(Param::number(M, format!("cinema/{}/level", n.to_lowercase()), format!("M419 {n} · LEVEL"), -40.0, 12.0, "dB", 0.5).read(A, format!("/level_db/{c}")).write(A, format!(r#"{{"level_db": {{"{n}": $v}}}}"#)).on_air());
+        v.push(Param::number(M, format!("cinema/{}/delay", n.to_lowercase()), format!("M419 {n} · DELAY"), 0.0, crate::MAX_OUT_DELAY_MS, "ms", 0.1).read(A, format!("/delay_ms/{c}")).write(A, format!(r#"{{"delay_ms": {{"{n}": $v}}}}"#)));
         v.push(Param::boolean(M, format!("cinema/{}/mute", n.to_lowercase()), format!("M419 {n} · MUTE")).read(A, format!("/mute/{c}")).write(A, format!(r#"{{"mute": {{"{n}": $v}}}}"#)).on_air());
     }
     v

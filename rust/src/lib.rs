@@ -14,16 +14,16 @@
 //!
 //! API:
 //! - GET  /api/cinema: {input: {flow, label, channels, dbfs}, output: {flow, channels: 6, dbfs: [6]}, mode,
-//!   surround_ms, noise: "off"|"L"…"RS"|"cycle", noise_db, eq: {L: [31], …}, level_db: [6], mute: [6],
+//!   format, formats, surround_ms, noise: "off"|"L"…"RTR"|"cycle", noise_db, eq: {L: [31], …}, level_db: [13], delay_ms: [13], mute: [13],
 //!   steer: [aL, aR, aC, aS], bands: [31 Hz], error}
-//! - POST /api/cinema: any of {flow, mode, surround_ms, noise, noise_db, eq: {<ch>: [31] | {<band 1…31>: dB}},
+//! - POST /api/cinema: any of {flow, mode, format (5.1 | 7.1 | 5.1.4 | 7.1.4 | 7.2.4), surround_ms, delay_ms: {<ch>: ms}, noise, noise_db, eq: {<ch>: [31] | {<band 1…31>: dB}},
 //!   level_db: {<ch>: dB}, mute: {<ch>: bool}, flat: <ch>|"all"}
 
 pub mod decoder;
 mod plugin;
 mod store;
 mod worker;
-pub use decoder::{Cinema, Mode, Noise, Settings, BANDS, CHANNELS, EQ_DB, MAX_DELAY_MS};
+pub use decoder::{channel_of, Cinema, Format, Mode, Noise, Settings, BANDS, CHANNELS, EQ_DB, MAX_DELAY_MS, MAX_OUT_DELAY_MS, N};
 pub use plugin::plug;
 
 use serde_json::{json, Map, Value};
@@ -43,7 +43,7 @@ pub(crate) struct Rack {
     pub channels: usize,
     pub in_peak: f32,
     pub s: Settings,
-    pub out_peak: [f64; 6],
+    pub out_peak: [f64; N],
     pub steer: [f64; 4],
     pub error: String,
 }
@@ -51,7 +51,7 @@ pub(crate) struct Rack {
 /// Gives the one rack. Why: the API, the worker and the store share it.
 pub(crate) fn rack() -> &'static Mutex<Rack> {
     static S: OnceLock<Mutex<Rack>> = OnceLock::new();
-    S.get_or_init(|| Mutex::new(Rack { flow: String::new(), label: String::new(), channels: 0, in_peak: 0.0, s: Settings::default(), out_peak: [0.0; 6], steer: [0.0; 4], error: String::new() }))
+    S.get_or_init(|| Mutex::new(Rack { flow: String::new(), label: String::new(), channels: 0, in_peak: 0.0, s: Settings::default(), out_peak: [0.0; N], steer: [0.0; 4], error: String::new() }))
 }
 
 /// Goes up when the input changes (the worker opens it again), and when the settings change (the worker copies them).
@@ -72,9 +72,10 @@ fn noise_word(n: Noise) -> String {
     }
 }
 
-/// Reads a channel name (L R C LFE LS RS, any case) as 0 … 5. Why: the API names channels as the face does.
+/// Reads an output name (L R C LFE1 LFE2 LSS RSS LRS RRS LTF RTF LTR RTR, any case; LFE, LS, RS too) as its index. Why:
+/// the API names outputs as the face does.
 fn channel(k: &str) -> Result<usize, String> {
-    CHANNELS.iter().position(|c| c.eq_ignore_ascii_case(k)).ok_or_else(|| format!("channel must be one of {}, not '{k}'", CHANNELS.join(" ")))
+    channel_of(k).ok_or_else(|| format!("channel must be one of {}, not '{k}'", CHANNELS.join(" ")))
 }
 
 /// Gives GET /api/cinema. Why: the face, the parameters and the signal path read it.
@@ -83,13 +84,17 @@ pub fn status() -> Value {
     let eq: Map<String, Value> = CHANNELS.iter().enumerate().map(|(c, n)| (n.to_string(), json!(r.s.eq[c].to_vec()))).collect();
     json!({
         "input": {"flow": r.flow, "label": r.label, "channels": r.channels, "dbfs": db(r.in_peak as f64)},
-        "output": {"flow": OUT_FLOW, "channels": 6, "names": CHANNELS, "dbfs": r.out_peak.iter().map(|p| db(*p)).collect::<Vec<_>>()},
+        "output": {"flow": OUT_FLOW, "channels": N, "names": CHANNELS, "dbfs": r.out_peak.iter().map(|p| db(*p)).collect::<Vec<_>>(),
+            "played": (0..N).map(|c| r.s.format.has(c)).collect::<Vec<_>>()},
         "mode": r.s.mode.word(),
+        "format": r.s.format.word(),
+        "formats": Format::ALL.map(Format::word),
         "surround_ms": r.s.surround_ms,
         "noise": noise_word(r.s.noise),
         "noise_db": r.s.noise_db,
         "eq": eq,
         "level_db": r.s.level_db.to_vec(),
+        "delay_ms": r.s.delay_ms.to_vec(),
         "mute": r.s.mute.to_vec(),
         "steer": r.steer.iter().map(|v| (v * 100.0).round() / 100.0).collect::<Vec<_>>(),
         "bands": wbs_filter_design::THIRD_OCTAVES.to_vec(),
@@ -97,7 +102,7 @@ pub fn status() -> Value {
     })
 }
 
-/// Gives the devices: the input and the 5.1 output. Why: the DISCOVERY tab and the signal map list them.
+/// Gives the devices: the input and the 13-channel output (the FORMAT's outputs play). Why: the DISCOVERY tab and the signal map list them.
 pub fn devices() -> Vec<wbs_plugin::Device> {
     let r = lock(rack());
     vec![
@@ -106,8 +111,8 @@ pub fn devices() -> Vec<wbs_plugin::Device> {
             reads: (!r.flow.is_empty()).then(|| r.flow.clone()).into_iter().collect(), endpoints: vec!["/api/cinema#in".into()], ..Default::default()
         },
         wbs_plugin::Device {
-            id: "out".into(), label: "M419 5.1".into(), kind: "cinema-output".into(), on: !r.flow.is_empty() || r.s.noise != Noise::Off,
-            writes: vec![OUT_FLOW.into()], endpoints: vec!["/api/cinema#out".into()], extra: json!({"channels": 6, "mode": r.s.mode.word()}), ..Default::default()
+            id: "out".into(), label: format!("M419 {}", r.s.format.word()), kind: "cinema-output".into(), on: !r.flow.is_empty() || r.s.noise != Noise::Off,
+            writes: vec![OUT_FLOW.into()], endpoints: vec!["/api/cinema#out".into()], extra: json!({"channels": N, "names": CHANNELS, "format": r.s.format.word(), "mode": r.s.mode.word()}), ..Default::default()
         },
     ]
 }
@@ -136,6 +141,12 @@ pub(crate) fn apply(r: &mut Rack, d: &Map<String, Value>) -> Result<bool, String
                 flow = Some(f.to_string());
             }
             "mode" => s.mode = v.as_str().and_then(Mode::from_word).ok_or("mode must be passive, steered or through")?,
+            "format" => s.format = v.as_str().and_then(Format::from_word).ok_or("format must be 5.1, 7.1, 5.1.4, 7.1.4 or 7.2.4")?,
+            "delay_ms" => {
+                for (ch, x) in v.as_object().ok_or("delay_ms must be {channel: ms}")? {
+                    s.delay_ms[channel(ch)?] = num(x, "delay_ms", 0.0, MAX_OUT_DELAY_MS)?;
+                }
+            }
             "surround_ms" => s.surround_ms = num(v, k, 0.0, MAX_DELAY_MS)?,
             "noise" => {
                 let w = v.as_str().ok_or("noise must be off, cycle or a channel")?;
@@ -178,7 +189,7 @@ pub(crate) fn apply(r: &mut Rack, d: &Map<String, Value>) -> Result<bool, String
             "flat" => {
                 let w = v.as_str().ok_or("flat must be a channel or \"all\"")?;
                 if w.eq_ignore_ascii_case("all") {
-                    s.eq = [[0.0; BANDS]; 6];
+                    s.eq = [[0.0; BANDS]; N];
                 } else {
                     s.eq[channel(w)?] = [0.0; BANDS];
                 }
@@ -226,7 +237,7 @@ mod tests {
     use super::*;
 
     fn fresh() -> Rack {
-        Rack { flow: String::new(), label: String::new(), channels: 0, in_peak: 0.0, s: Settings::default(), out_peak: [0.0; 6], steer: [0.0; 4], error: String::new() }
+        Rack { flow: String::new(), label: String::new(), channels: 0, in_peak: 0.0, s: Settings::default(), out_peak: [0.0; N], steer: [0.0; 4], error: String::new() }
     }
 
     #[test]
@@ -237,8 +248,10 @@ mod tests {
             "eq": {"C": {"18": 6.0}, "L": vec![1.0; 31]}, "level_db": {"LFE": 10.0}, "mute": {"RS": true}}).as_object().unwrap()).unwrap();
         assert_eq!((r.s.mode, r.s.noise, r.s.noise_db, r.s.surround_ms), (Mode::Passive, Noise::On(4), -30.0, 20.0));
         assert_eq!((r.s.eq[2][17], r.s.eq[0][30], r.s.level_db[3], r.s.mute[5]), (6.0, 1.0, 10.0, true));
+        apply(&mut r, json!({"format": "7.2.4", "noise": "LTR", "delay_ms": {"LTF": 12.5}, "level_db": {"LFE2": -3.0}}).as_object().unwrap()).unwrap();
+        assert_eq!((r.s.format, r.s.noise, r.s.delay_ms[8], r.s.level_db[12]), (Format::F724, Noise::On(10), 12.5, -3.0));
         apply(&mut r, json!({"flat": "all"}).as_object().unwrap()).unwrap();
-        assert_eq!(r.s.eq, [[0.0; BANDS]; 6]);
+        assert_eq!(r.s.eq, [[0.0; BANDS]; N]);
     }
 
     #[test]
@@ -251,6 +264,8 @@ mod tests {
         assert!(apply(&mut r, json!({"eq": {"C": {"1": 13.0}}}).as_object().unwrap()).is_err());
         assert!(apply(&mut r, json!({"flow": OUT_FLOW}).as_object().unwrap()).is_err(), "no loop");
         assert!(apply(&mut r, json!({"what": 1}).as_object().unwrap()).is_err());
+        assert!(apply(&mut r, json!({"format": "9.1.6"}).as_object().unwrap()).is_err());
+        assert!(apply(&mut r, json!({"delay_ms": {"L": 51}}).as_object().unwrap()).is_err());
     }
 
     #[test]
@@ -258,7 +273,9 @@ mod tests {
         let st = status();
         assert_eq!(st["output"]["flow"], OUT_FLOW);
         assert_eq!(st["bands"].as_array().unwrap().len(), BANDS);
-        assert_eq!(st["eq"]["LFE"].as_array().unwrap().len(), BANDS);
+        assert_eq!(st["eq"]["LFE1"].as_array().unwrap().len(), BANDS);
+        assert_eq!((st["output"]["channels"].as_u64(), st["output"]["dbfs"].as_array().unwrap().len()), (Some(13), 13));
+        assert_eq!(st["format"], "5.1");
         assert_eq!(devices()[1].writes, [OUT_FLOW]);
     }
 }

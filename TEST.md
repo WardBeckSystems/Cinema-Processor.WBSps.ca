@@ -10,6 +10,12 @@
   3 dB down into L and R.
 - **levels_lfe_surround_delay_and_through**: the LFE is the sum below 120 Hz; the surround delay (15 ms) peaks at
   720 samples; THROUGH passes a 5.1.
+- **formats_fold_down_and_share_up**: 7.2.4 into 5.1 folds the heights, rears and LFE2 at −3 dB; 5.1.4 into 7.1 folds
+  the top rear into the side, then shares the side with the rear; 5.1 into 7.2.4 feeds both LFEs, no heights; each
+  width (6 8 10 12 13) is its layout.
+- **a_decoded_surround_fills_7_2_4_with_equal_power**: S decoded into 7.2.4 reads 6 dB under 5.1's Ls on each of the
+  eight surround outputs (the same power); LFE1 = LFE2; in 5.1 the outputs it lacks are silent.
+- **each_output_has_its_delay**: Ltf at 10 ms leaves 480 samples after L.
 - **b_chain_noise_and_mute**: a +6 dB band at 1 kHz reads +6 dB; the pink noise on RS reads −20 ± 1 dBFS RMS there
   and nowhere else; MUTE.
 - **the_api_sets_mode_noise_eq_levels**, **bad_posts_change_nothing**, **status_and_devices**: the API.
@@ -27,6 +33,7 @@ Start the Audio Tap and open the XTM, MONITORING ▸ CINEMA.
 
 1. INPUT: an archive stereo surround programme. STEERED: dialogue in C, effects in Ls / Rs; the steering lamps follow.
 2. PASSIVE: the image wider and softer.
-3. PINK NOISE CYCLE: the noise walks round the six; on an AMS-81 each reads the same. Set each channel's LEVEL.
+3. FORMAT: pick the room's (5.1 … 7.2.4); the outputs it lacks go dim. PINK NOISE CYCLE: the noise walks round
+   the outputs it plays; on an AMS-81 each reads the same. Set each output's LEVEL and DELAY.
 4. B-CHAIN: pick a channel key, pull a band; FLAT puts it back.
 5. MUTE a channel: its name turns red, its bar falls.
