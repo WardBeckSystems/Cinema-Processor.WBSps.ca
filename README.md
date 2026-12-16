@@ -6,7 +6,7 @@ level) on each of the thirteen outputs and pink noise to align the room.
 
 From the DSP Modules Audit of 2026-12-13 (2026|59), item 3.7
 ([XTM.WBSps.ca#144](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/144)). It stands in the XTM's
-MONITORING ▸ CINEMA rack. Its output meters on the face's own bars (one per output).
+MONITORING ▸ CINEMA bucket. Its output meters on the face's own bars (one per output).
 
 7.2.4 (2026-12-13, 2026|59): thirteen outputs, L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr. The flow
 `wbs-cinema-out` always carries all thirteen, in the order L R C LFE1 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr LFE2: its
@@ -30,7 +30,7 @@ INPUT ──► M419 ──► wbs-cinema-out (13 ch) ──┐
 
 - The Tap's receivers refuse it (`wbs-receivers` `AROUND_RX`): `POST /api/receiver {kind: "mxl", ref:
   "wbs-cinema-out"}` answers with the reason. The XTM's RX pickers do not list it (WebRouter `AROUND_RX`).
-- It leaves whole on its own AES67 transmitter (`wbs-aes67` `on_demand`), which a DA of the DISTRIBUTION rack can
+- It leaves whole on its own AES67 transmitter (`wbs-aes67` `on_demand`), which a DA of the DISTRIBUTION bucket can
   give eight more names; any reader of the MXL flow takes it too.
 - The M419's own bars (one per output, in pairs) meter it.
 - The SCHEMATIC's SIGNAL FLOW sheet draws it so: the M419, its wire around the RX LINES block, to the 7.2.4 OUT.
@@ -54,7 +54,7 @@ The four steering lamps (L R C S) show where the decoder hears the sound.
 The face: the M419 (two units: INPUT, MODE and the steering lamps, FORMAT, SURROUND DELAY, the PINK NOISE ring and
 its big LEVEL knob), then the outputs in pairs, one unit each (L R · C · LFE1 LFE2 · Lss Rss · Lrs Rrs · Ltf Rtf ·
 Ltr Rtr: the pair's bars, each output's LEVEL, DELAY, noise lamp and MUTE; dim when the FORMAT lacks it). The second
-rack holds the three M419Bs (FRONT, SURROUND, HEIGHTS).
+bucket holds the three M419Bs (FRONT, SURROUND, HEIGHTS).
 
 ## How it works
 
