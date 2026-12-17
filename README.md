@@ -13,6 +13,16 @@ MONITORING ▸ CINEMA bucket. Its output meters on the face's own bars (one per 
 first 6 channels are a 5.1, its first 8 a 7.1, its first 12 a 7.1.4, so any 5.1 or 7.1 reader reads it right. The
 FORMAT says which outputs play; the others are silent.
 
+## How to use
+
+- **An old stereo surround mix:** STEERED, and the FORMAT of the room. Speech goes to C, effects to the surrounds.
+- **A mix that is already 5.1 or more:** THROUGH. The FORMAT folds it down, or shares it out, to the loudspeakers you have.
+- **To align a room:** PINK NOISE on CYCLE goes round the loudspeakers. Set LEVEL until they are equally loud and DELAY
+  until near and far arrive together. Then set the B-chain on the M419B.
+
+With no INPUT the output carries silence, or the pink noise, and stays on the house clock. After a restart of the Tap
+the pink noise is always off.
+
 ## Where the 7.2.4 goes: around the RX lines
 
 The owner's decision of 2026-12-14 ([XTM.WBSps.ca#148](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/148)):
@@ -55,6 +65,13 @@ The face: the M419 (two units: INPUT, MODE and the steering lamps, FORMAT, SURRO
 its big LEVEL knob), then the outputs in pairs, one unit each (L R · C · LFE1 LFE2 · Lss Rss · Lrs Rrs · Ltf Rtf ·
 Ltr Rtr: the pair's bars, each output's LEVEL, DELAY, noise lamp and MUTE; dim when the FORMAT lacks it). The second
 bucket holds the three M419Bs (FRONT, SURROUND, HEIGHTS).
+
+## Reuse it
+
+- **In a Rust program:** `Cinema` in the crate `wbs-cinema` is the whole signal path with no Tap and no thread: `new`,
+  change `s`, `apply`, then `process` block by block. See [rust/examples/use_it.rs](rust/examples/use_it.rs).
+- **In the Tap:** `plug()` registers the processor; it reads any MXL flow and writes `wbs-cinema-out`.
+- **In a page:** `CinemaView` in [web/index.ts](web/index.ts) draws the bucket; other modules join it as a `RackPart`.
 
 ## How it works
 

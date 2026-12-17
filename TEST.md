@@ -18,6 +18,9 @@
 - **each_output_has_its_delay**: Ltf at 10 ms leaves 480 samples after L.
 - **b_chain_noise_and_mute**: a +6 dB band at 1 kHz reads +6 dB; the pink noise on RS reads −20 ± 1 dBFS RMS there
   and nowhere else; MUTE.
+- **without_an_input_no_part_of_a_sample_is_lost**: with no input the worker's wall clock gives 60 s of samples in 60 s,
+  never one whole sample late (else the output flow slips 50 ms behind the clock and counts an underrun).
+- **a_stop_gives_one_longest_block**: a worker that stood still for 3 s gives one block of 4800 samples.
 - **the_api_sets_mode_noise_eq_levels**, **bad_posts_change_nothing**, **status_and_devices**: the API.
 - **every_parameter_reads_a_value_and_its_body_parses**: the registry parameters.
 

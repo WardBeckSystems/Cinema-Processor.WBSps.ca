@@ -21,20 +21,7 @@
 //! - POST /api/cinema: any of {flow, mode, format (5.1 | 7.1 | 5.1.4 | 7.1.4 | 7.2.4), surround_ms, delay_ms: {<ch>: ms}, noise, noise_db, eq: {<ch>: [31] | {<band 1…31>: dB}},
 //!   level_db: {<ch>: dB}, mute: {<ch>: bool}, flat: <ch>|"all"}
 //!
-//! Build with it (no Tap needed): a centre voice in an Lt / Rt pair comes out of C alone.
-//!
-//! ```
-//! use wbs_cinema::{channel_of, Cinema, Settings, N};
-//!
-//! let mut cinema = Cinema::new(Settings::default(), 48000); // STEERED into 5.1
-//! let voice: Vec<f64> = (0..48000).map(|i| (i as f64 * 0.13).sin() * 0.25).collect();
-//! let mut out: [Vec<f64>; N] = Default::default();
-//! for block in voice.chunks(480) {
-//!     cinema.process(48000, &[block.to_vec(), block.to_vec()], block.len(), &mut out);
-//! }
-//! let (c, l) = (channel_of("C").unwrap(), channel_of("L").unwrap());
-//! assert!(cinema.peak[c] > 0.2 && cinema.peak[l] < cinema.peak[c] / 5.0);
-//! ```
+//! Build with it: `examples/use_it.rs`.
 
 pub mod decoder;
 mod plugin;
