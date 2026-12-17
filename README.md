@@ -3,8 +3,8 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M419 Cinema Processor** | STEREO SURROUND TO 5.1 … 7.2.4 | [#cinema](https://xtm.wbsps.ca/#cinema) | new module | [wbs-cinema](https://github.com/WardBeckSystems/Cinema-Processor.WBSps.ca/tree/main/rust/src) |
-| **M419 Cinema Processor Outputs** | LEVEL, DELAY AND MUTE OF EACH OUTPUT | [#cinema](https://xtm.wbsps.ca/#cinema) | new module | [wbs-cinema](https://github.com/WardBeckSystems/Cinema-Processor.WBSps.ca/tree/main/rust/src) |
+| **M419 Cinema Processor** | STEREO SURROUND TO 5.1 … 7.2.4 | [#cinema](https://xtm.wbsps.ca/#cinema) | new module | [wbs-cinema](https://github.com/WardBeckSystems/M419-Cinema-Processor.WBSps.ca/tree/main/rust/src) |
+| **M419 Cinema Processor Outputs** | LEVEL, DELAY AND MUTE OF EACH OUTPUT | [#cinema](https://xtm.wbsps.ca/#cinema) | new module | [wbs-cinema](https://github.com/WardBeckSystems/M419-Cinema-Processor.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 A screening room's processor for the Ward-Beck XTM and the Ward-Beck Audio Tap, and the part of it a broadcaster
@@ -81,7 +81,7 @@ the pink noise is always off.
 | SURROUND DELAY | 0 … 30 ms | Ls / Rs late (15 to start), so the front stays in front |
 | PINK NOISE | OFF, L … RTR, CYCLE | on one output, or round the FORMAT's outputs (4 s each) |
 | NOISE LEVEL | −60 … 0 dBFS RMS | the noise's level |
-| B-CHAIN | 31 third-octave bands, ±12 dB | per output, on the [M419B B-Chain EQ](https://github.com/WardBeckSystems/B-Chain-EQ.WBSps.ca) beside it (crate `wbs-bchain`) |
+| B-CHAIN | 31 third-octave bands, ±12 dB | per output, on the [M419B B-Chain EQ](https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca) beside it (crate `wbs-bchain`) |
 | DELAY | 0 … 50 ms | per output: the room's alignment |
 | LEVEL, MUTE | −40 … +12 dB | per output |
 
@@ -215,7 +215,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-cinema`](https://github.com/WardBeckSystems/Cinema-Processor.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-cinema`](https://github.com/WardBeckSystems/M419-Cinema-Processor.WBSps.ca/tree/main/rust/src)
 
 <details>
 <summary>33 public items</summary>

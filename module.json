@@ -8,7 +8,7 @@
       "view": "cinema",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/Cinema-Processor.WBSps.ca", "path": "rust/src", "crate": "wbs-cinema" },
+      "core": { "repo": "WardBeckSystems/M419-Cinema-Processor.WBSps.ca", "path": "rust/src", "crate": "wbs-cinema" },
       "engine": { "plugin": "cinema", "device": "*" },
       "io": { "in": "audio", "out": "audio" },
       "guide": [
@@ -28,7 +28,7 @@
       "view": "cinema",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/Cinema-Processor.WBSps.ca", "path": "rust/src", "crate": "wbs-cinema" },
+      "core": { "repo": "WardBeckSystems/M419-Cinema-Processor.WBSps.ca", "path": "rust/src", "crate": "wbs-cinema" },
       "engine": { "plugin": "cinema", "device": "*" },
       "io": { "in": "audio", "out": "audio" },
       "guide": [
