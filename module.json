@@ -1,0 +1,42 @@
+{
+  "modules": [
+    {
+      "model": "M419",
+      "name": "Cinema Processor",
+      "foot": "CINEMA PROCESSOR",
+      "does": "STEREO SURROUND TO 5.1 … 7.2.4",
+      "view": "cinema",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Cinema-Processor.WBSps.ca", "path": "rust/src", "crate": "wbs-cinema" },
+      "engine": { "plugin": "cinema", "device": "*" },
+      "io": { "in": "audio", "out": "audio" },
+      "guide": [
+        "PICK the source at INPUT.",
+        "PICK the loudspeakers of the room at FORMAT.",
+        "PUSH STEERED to decode stereo to surround.",
+        "PUSH THROUGH when the source is already surround.",
+        "TURN DELAY to make the surrounds late.",
+        "WATCH the lamps show where the sound is."
+      ]
+    },
+    {
+      "model": "M419",
+      "name": "Cinema Processor Outputs",
+      "foot": ["L R", "C", "LFE1 LFE2", "LSS RSS", "LRS RRS", "LTF RTF", "LTR RTR"],
+      "does": "LEVEL, DELAY AND MUTE OF EACH OUTPUT",
+      "view": "cinema",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Cinema-Processor.WBSps.ca", "path": "rust/src", "crate": "wbs-cinema" },
+      "engine": { "plugin": "cinema", "device": "*" },
+      "io": { "in": "audio", "out": "audio" },
+      "guide": [
+        "TURN LEVEL to match the other loudspeakers.",
+        "TURN DELAY to make a near loudspeaker late.",
+        "PUSH MUTE to silence one output.",
+        "WATCH the bars move with the sound."
+      ]
+    }
+  ]
+}
