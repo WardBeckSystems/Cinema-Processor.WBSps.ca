@@ -169,7 +169,8 @@ export class CinemaView {
     this.el.innerHTML = `<div class="wbs-bay ir-bay cin-bay">${mainHtml()}${PAIRS.map(pairHtml).join('')}${this.parts.map((p) => p.html()).join('')}</div>`;
     const grp = this.el.querySelector('.dm-step[data-step="noise"]');
     if (grp) paintStep(grp, noiseOpts(), cinema.m.noise.toUpperCase() === 'OFF' || cinema.m.noise === 'cycle' ? cinema.m.noise.toLowerCase() : cinema.m.noise.toUpperCase(), (v) => ({ 'cin-noise': v }), cinema.m.noise !== 'off');
-    this.pods = new Map([...this.el.querySelectorAll<HTMLElement>('[data-cin-bars]')].map((h) => [h.dataset.cinBars!, new Pod22Rack8(h, 2, h.querySelectorAll('[data-meter-ch]').length > 1)]));
+    // Wide pairs for C also (its channel on both bars, as POD22 draws a channel alone): a bar alone has no scale.
+    this.pods = new Map([...this.el.querySelectorAll<HTMLElement>('[data-cin-bars]')].map((h) => [h.dataset.cinBars!, new Pod22Rack8(h, 2, true)]));
     this.parts.forEach((p) => p.drawn?.(this.el));
     this.levels();
   }
