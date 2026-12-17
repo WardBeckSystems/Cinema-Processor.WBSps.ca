@@ -4,6 +4,8 @@
 .cin-mod { gap: 4px; }
 /* room above each group for its title (the titles sit over the group) */
 .cin-main .wbs-mod-grp { margin-top: 0.8em; }
+/* at the small zoom of a bay the kit's 12 px title box cuts the tops of its letters: it may overflow (as the M429's) */
+.cin-main [data-title]::before { overflow: visible; }
 .cin-screen { display: block; cursor: pointer; min-width: 0; }
 .cin-screen:is(:hover, :focus-visible) { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
 .ir-idle .cin-screen { cursor: default; outline: none; }
