@@ -100,7 +100,7 @@ bucket holds the three M419Bs (FRONT, SURROUND, HEIGHTS).
 | M419 | in | the MXL flow that you pick | 13 | – |
 | M419 | out | `wbs-cinema-out` | 13 | – |
 
-Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `cinema/surround` is `GetCinemaSurround` and `SetCinemaSurround`.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `cinema/surround` is `GetCinemaSurround` and `SetCinemaSurround`; by OSC, the address `/cinema/surround`.
 <!-- /made:io -->
 
 ## API
