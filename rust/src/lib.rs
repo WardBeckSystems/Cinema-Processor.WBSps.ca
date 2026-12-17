@@ -15,11 +15,26 @@
 //! path, parameters).
 //!
 //! API:
-//! - GET  /api/cinema: {input: {flow, label, channels, dbfs}, output: {flow, channels: 6, dbfs: [6]}, mode,
+//! - GET  /api/cinema: {input: {flow, label, channels, dbfs}, output: {flow, channels: 13, names: [13], dbfs: [13], played: [13]}, mode,
 //!   format, formats, surround_ms, noise: "off"|"L"…"RTR"|"cycle", noise_db, eq: {L: [31], …}, level_db: [13], delay_ms: [13], mute: [13],
 //!   steer: [aL, aR, aC, aS], bands: [31 Hz], error}
 //! - POST /api/cinema: any of {flow, mode, format (5.1 | 7.1 | 5.1.4 | 7.1.4 | 7.2.4), surround_ms, delay_ms: {<ch>: ms}, noise, noise_db, eq: {<ch>: [31] | {<band 1…31>: dB}},
 //!   level_db: {<ch>: dB}, mute: {<ch>: bool}, flat: <ch>|"all"}
+//!
+//! Build with it (no Tap needed): a centre voice in an Lt / Rt pair comes out of C alone.
+//!
+//! ```
+//! use wbs_cinema::{channel_of, Cinema, Settings, N};
+//!
+//! let mut cinema = Cinema::new(Settings::default(), 48000); // STEERED into 5.1
+//! let voice: Vec<f64> = (0..48000).map(|i| (i as f64 * 0.13).sin() * 0.25).collect();
+//! let mut out: [Vec<f64>; N] = Default::default();
+//! for block in voice.chunks(480) {
+//!     cinema.process(48000, &[block.to_vec(), block.to_vec()], block.len(), &mut out);
+//! }
+//! let (c, l) = (channel_of("C").unwrap(), channel_of("L").unwrap());
+//! assert!(cinema.peak[c] > 0.2 && cinema.peak[l] < cinema.peak[c] / 5.0);
+//! ```
 
 pub mod decoder;
 mod plugin;
@@ -81,7 +96,7 @@ fn channel(k: &str) -> Result<usize, String> {
     channel_of(k).ok_or_else(|| format!("channel must be one of {}, not '{k}'", CHANNELS.join(" ")))
 }
 
-/// Gives GET /api/cinema. Why: the face, the parameters and the signal path read it.
+/// Gives the body of GET /api/cinema. Why: the face, the parameters and the signal path read it.
 pub fn status() -> Value {
     let r = lock(rack());
     let eq: Map<String, Value> = CHANNELS.iter().enumerate().map(|(c, n)| (n.to_string(), json!(r.s.eq[c].to_vec()))).collect();

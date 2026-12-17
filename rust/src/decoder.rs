@@ -1,6 +1,6 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The M419's signal: a matrixed stereo pair (Lt / Rt) decoded to 5.1 … 7.2.4, the B-chain equaliser on each of the six
-//! channels, and the pink noise for aligning the room. No allocation in [`Cinema::process`] once the rate is known.
+//! The M419's signal: a matrixed stereo pair (Lt / Rt) decoded to 5.1 … 7.2.4, the B-chain equaliser on each of the
+//! thirteen outputs, and the pink noise for aligning the room. No allocation in [`Cinema::process`] once the rate is known.
 //!
 //! The matrix it decodes (the 4:2:4 matrix every archive stereo surround mix was made with; here without the ±90°
 //! shifts, which only spread a mono surround):
@@ -234,16 +234,23 @@ pub const NOISE_STEP_S: f64 = 4.0;
 /// The settings of the processor. Why: the API, the store and the tests set it whole.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
+    /// PASSIVE, STEERED or THROUGH
     pub mode: Mode,
+    /// the room's loudspeakers: which outputs play
     pub format: Format,
+    /// how late the surrounds are, ms (0 … MAX_DELAY_MS)
     pub surround_ms: f64,
+    /// where the pink noise is
     pub noise: Noise,
     /// the noise's level, dBFS RMS (−20 is the reference: 85 dB SPL in a calibrated room)
     pub noise_db: f64,
     /// the B-chain: per output, 31 gains in dB
     pub eq: [[f64; BANDS]; N],
+    /// each output's LEVEL, dB (−40 … +12)
     pub level_db: [f64; N],
+    /// each output's DELAY, ms (0 … MAX_OUT_DELAY_MS)
     pub delay_ms: [f64; N],
+    /// each output's MUTE
     pub mute: [bool; N],
 }
 
@@ -303,6 +310,7 @@ impl Pink {
 
 /// The processor: the settings, the filters, the surround line, the output lines and the steering state.
 pub struct Cinema {
+    /// the settings; call [`Cinema::apply`] after a change of them
     pub s: Settings,
     rate: u32,
     env: [Env; 4],
