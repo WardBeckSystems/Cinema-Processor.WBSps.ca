@@ -8,7 +8,7 @@ use crate::{rack, Cinema, N, OUT_FLOW, RATE, REV, SET_REV};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use wbs_mxl::{engine, MxlFlow};
+use wbs_mxl::{engine, media_now, ClockedWriter, MxlFlow};
 use wbs_rackio::{lock, Reader, MAX_BLOCK, MAX_CHANNELS, RING_S};
 
 /// Makes the 13-channel output flow (L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr; the FORMAT's outputs play). Why: its AES67 transmitter, the DAs and the monitors read it, around the RX lines.
@@ -20,33 +20,19 @@ fn make_out() -> Arc<MxlFlow> {
     f
 }
 
-/// The wall clock as the pace of the blocks, when there is no input: it counts the samples from one start, so that the
-/// part of a sample that one pass cannot give comes with a later pass.
+/// Gives the samples due at media-clock sample `now`, at most MAX_BLOCK, and moves `clock` past them.
 ///
-/// Why: a count of each pass alone drops that part, half a sample on average. At about 460 passes a second the output
-/// fell 200 samples a second behind the TAI clock, and the flow was set back to the clock, an underrun, each 12 s.
-struct WallClock {
-    start: Instant,
-    given: u64,
+/// Why: with no input the clock is the only pace. The time since the last pass, cut to whole samples, lost half a sample
+/// on average at each pass: at 460 passes a second the output fell 200 samples a second behind, and its flow was set back
+/// to the clock, an underrun, each 12 s. `clock` counts from one place, so no part of a sample is lost.
+fn due(clock: &mut ClockedWriter, now: u64) -> usize {
+    let n = clock.due(now, RATE).min(MAX_BLOCK);
+    clock.place(now, n, RATE);
+    n
 }
 
-impl WallClock {
-    /// Starts the count at `now`. Why: at the start, and after each block that an input paced.
-    fn new(now: Instant) -> WallClock {
-        WallClock { start: now, given: 0 }
-    }
-
-    /// Gives the samples due at `now` since the last call, at most MAX_BLOCK (more is dropped: the worker stood still).
-    fn due(&mut self, now: Instant) -> usize {
-        let total = (now.duration_since(self.start).as_nanos() * RATE as u128 / 1_000_000_000) as u64;
-        let n = total - self.given;
-        self.given = total;
-        (n as usize).min(MAX_BLOCK)
-    }
-}
-
-/// Runs the processor for ever: opens the input, takes a block at its pace (or the wall clock: the noise plays with
-/// no input), processes it and writes the output. Why: plugin.rs starts it once the MXL engine is up.
+/// Runs the processor for ever: opens the input, takes a block at its pace (or the media clock's: the noise plays
+/// with no input), processes it and writes the output. Why: plugin.rs starts it once the MXL engine is up.
 pub(crate) fn worker() {
     let out = make_out();
     let mut cin = Cinema::new(lock(rack()).s.clone(), RATE);
@@ -55,7 +41,7 @@ pub(crate) fn worker() {
     let mut reader: Option<Reader> = None;
     let mut cursor = 0usize;
     let mut tries = Instant::now() - Duration::from_secs(10);
-    let mut wall = WallClock::new(Instant::now());
+    let mut clock = ClockedWriter::default();
     let mut buf: [Vec<f64>; N] = Default::default();
     loop {
         let r_now = REV.load(Ordering::Acquire);
@@ -94,7 +80,7 @@ pub(crate) fn worker() {
             };
             lock(rack()).error = err;
         }
-        // the clock: the input; without one, the wall clock (the noise and the ramps still run)
+        // the clock: the input; without one, the media clock (the noise and the ramps still run)
         let (n, input): (usize, Vec<Vec<f64>>) = match &reader {
             Some(rd) => {
                 let Some(head) = rd.head() else {
@@ -109,10 +95,10 @@ pub(crate) fn worker() {
                 }
                 let c = rd.read(cursor, a);
                 cursor = (cursor + a) % len;
-                wall = WallClock::new(Instant::now());
+                clock = ClockedWriter::default(); // the input is the pace; without it the clock starts again at now
                 (a, c.into_iter().map(|ch| ch.into_iter().map(f64::from).collect()).collect())
             }
-            None => (wall.due(Instant::now()), Vec::new()),
+            None => (due(&mut clock, media_now(RATE)), Vec::new()),
         };
         if n == 0 {
             std::thread::sleep(Duration::from_millis(5));
@@ -135,27 +121,29 @@ pub(crate) fn worker() {
 mod tests {
     use super::*;
 
-    /// 60 s of passes of 2.17 ms (as the live worker's) give 60 s of samples: never more than one sample late, so the
-    /// output stays far inside the 50 ms after which its flow counts an underrun.
+    /// 60 s of passes of about 2.17 ms (as the live worker's) give each sample of the clock one time: the output never
+    /// comes near the 50 ms after which its flow counts an underrun.
     #[test]
     fn without_an_input_no_part_of_a_sample_is_lost() {
-        let start = Instant::now();
-        let mut wall = WallClock::new(start);
-        let (mut t, mut given) = (Duration::ZERO, 0u64);
-        while t < Duration::from_secs(60) {
-            t += Duration::from_nanos(2_170_003);
-            given += wall.due(start + t) as u64;
-            let late = t.as_secs_f64() * RATE as f64 - given as f64;
-            assert!((-0.001..1.0).contains(&late), "{late} samples late after {t:?}");
+        let at = |ns: u128| ((1_800_000_000_000_000_000 + ns) * RATE as u128 / 1_000_000_000) as u64;
+        let mut clock = ClockedWriter::default();
+        let (mut t, mut given) = (0u128, 0u64);
+        while t < 60_000_000_000 {
+            given += due(&mut clock, at(t)) as u64;
+            // the first pass gives 5 ms, then each pass what the clock moved
+            assert_eq!(given, at(t) - at(0) + RATE as u64 / 200, "after {t} ns");
+            t += 2_170_003;
         }
+        assert_eq!(clock.slips, 0);
     }
 
-    /// A worker that stood still for 3 s gives one block of MAX_BLOCK, then only what is due again.
+    /// A worker that stood still for 3 s starts again at the clock's now, with no burst of old silence.
     #[test]
-    fn a_stop_gives_one_longest_block() {
-        let start = Instant::now();
-        let mut wall = WallClock::new(start);
-        assert_eq!(wall.due(start + Duration::from_secs(3)), MAX_BLOCK);
-        assert_eq!(wall.due(start + Duration::from_millis(3010)), 480);
+    fn a_stop_is_not_made_up() {
+        let mut clock = ClockedWriter::default();
+        let t = 1_800_000_000 * RATE as u64;
+        due(&mut clock, t);
+        assert_eq!(due(&mut clock, t + 3 * RATE as u64), RATE as usize / 200);
+        assert_eq!(due(&mut clock, t + 3 * RATE as u64 + 480), 480);
     }
 }
