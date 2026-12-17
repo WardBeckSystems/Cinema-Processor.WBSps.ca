@@ -37,6 +37,7 @@
 //!   into the sides (−3 dB); an absent LFE2 into LFE1 (−3 dB);
 //! - up: sides without rears are shared with the rears (−3 dB each); one LFE feeds both subwoofers; a THROUGH input
 //!   without heights leaves them silent (nothing is made up).
+//!
 //! Last, each output's B-chain: 31 third-octave bells (±12 dB), DELAY (0 … 50 ms, the room's alignment), LEVEL, MUTE.
 
 use wbs_bchain::BChain;
