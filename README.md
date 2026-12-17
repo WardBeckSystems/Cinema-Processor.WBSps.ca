@@ -50,7 +50,7 @@ Open the XTM at [#cinema](https://xtm.wbsps.ca/#cinema). The [Ward-Beck Audio Ta
 
 1. PICK the source at INPUT.
 2. PICK the loudspeakers of the room at FORMAT.
-3. PUSH STEERED to decode stereo to surround.
+3. PUSH STEERED when the source is stereo.
 4. PUSH THROUGH when the source is already surround.
 5. TURN DELAY to make the surrounds late.
 6. WATCH the lamps show where the sound is.

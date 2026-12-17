@@ -14,7 +14,7 @@
       "guide": [
         "PICK the source at INPUT.",
         "PICK the loudspeakers of the room at FORMAT.",
-        "PUSH STEERED to decode stereo to surround.",
+        "PUSH STEERED when the source is stereo.",
         "PUSH THROUGH when the source is already surround.",
         "TURN DELAY to make the surrounds late.",
         "WATCH the lamps show where the sound is."
