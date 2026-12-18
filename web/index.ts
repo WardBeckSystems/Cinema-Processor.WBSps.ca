@@ -11,7 +11,7 @@
  *   (5.1 · 7.1 · 5.1.4 · 7.1.4 · 7.2.4, one lit), SURROUND DELAY (0 … 30 ms), PINK NOISE (a ring: OFF, one output,
  *   or CYCLE round the room's outputs) and its LEVEL on the big knob (the DR knob's barrel, user 2026-12-13).
  * - The outputs in pairs, one unit each (L R · C · LFE1 LFE2 · Lss Rss · Lrs Rrs · Ltf Rtf · Ltr Rtr): the pair's
- *   micro POD-22 bars (meters in pairs), and for each output its name, LEVEL (white cap), DELAY (yellow cap, 0 … 50
+ *   micro POD-22 bars (meters in pairs), and for each output its name, TRIM (white cap), DELAY (yellow cap, 0 … 50
  *   ms), the noise lamp and MUTE (red, lit = muted). An output the FORMAT does not play is dim.
  * The B-chain is the M419B B-Chain EQ, its own module (B-Chain-EQ.WBSps.ca): the shell's CINEMA rack
  * (src/views/cinema-view.ts) adds it to this view as a RackPart, the second rack.
@@ -40,11 +40,22 @@ const idle = (): string => (cinema.online ? '' : ' ir-idle');
 const rot = (v: number, lo: number, hi: number): number => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 270 - 135;
 /**
  * An Elma knob over a range input, its cap by the kind of parameter, as on every new DSP face (user, 2026-12-13: "give
- * the parameters coloured knob caps"): time yellow (SURROUND DELAY, each output's DELAY), level white (each output's LEVEL).
+ * the parameters coloured knob caps"): time yellow (SURROUND DELAY, each output's DELAY), level white (each output's TRIM).
  */
+/**
+ * The silkscreen scale round a knob (user, 2026-12-18: "they should have lines", "on the silk screen"): 11 lines over its
+ * 270° turn, and a long one at 0 dB (unity) when the range holds it. One path; the ring is drawn once, it never moves.
+ */
+const silk = (lo: number, hi: number): string => {
+  const at = (deg: number, r: number) => { const b = (deg * Math.PI) / 180; return `${(r * Math.sin(b)).toFixed(2)} ${(-r * Math.cos(b)).toFixed(2)}`; };
+  let d = '';
+  for (let i = 0; i <= 10; i++) { const a = -135 + 27 * i; d += `M${at(a, 18)}L${at(a, 20.5)}`; }
+  if (lo < 0 && hi > 0) { const a = rot(0, lo, hi); d += `M${at(a, 17)}L${at(a, 22)}`; }
+  return `<svg class="cin-silk-ring" viewBox="-23 -23 46 46" aria-hidden="true"><path d="${d}"/></svg>`;
+};
 const knob = (key: string, v: number, lo: number, hi: number, step: number, label: string, cap: 'yellow' | 'white'): string =>
-  `<div class="cin-knob"><div class="wr-pan" style="--rot:${rot(v, lo, hi)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(cap)}</span>
-    <input type="range" class="wr-mix-pan" data-cin-knob="${key}" min="${lo}" max="${hi}" step="${step}" value="${v}" aria-label="${label}" title="${label} (double-click: default)"${cinema.online ? '' : ' disabled'}></div>
+  `<div class="cin-knob"><div class="cin-dial">${silk(lo, hi)}<div class="wr-pan" style="--rot:${rot(v, lo, hi)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(cap)}</span>
+    <input type="range" class="wr-mix-pan" data-cin-knob="${key}" min="${lo}" max="${hi}" step="${step}" value="${v}" aria-label="${label}" title="${label} (double-click: default)"${cinema.online ? '' : ' disabled'}></div></div>
     <span class="cin-lbl">${label}</span></div>`;
 /** A key: lit when `on`. */
 const key = (attr: string, label: string, on: boolean, title: string, red = false): string =>
@@ -87,14 +98,14 @@ function mainHtml(): string {
     <div class="wbs-mod-does">CINEMA PROCESSOR</div></section>`;
 }
 
-/** One output's column in its pair module: name, LEVEL, DELAY, the noise lamp, MUTE. */
+/** One output's column in its pair module: name, TRIM (user, 2026-12-18: "the levels here should be called Trims"), DELAY, the noise lamp, MUTE. */
 function outHtml(n: string): string {
   const m = cinema.m, c = chIndex(n);
   const noisy = m.noise.toUpperCase() === n;
   const on = plays(m.format, n);
   return `<div class="cin-out${on ? '' : ' cin-off'}" title="${esc(on ? n : `${n}: not in ${m.format} (silent)`)}">
     ${dotName(n, 4, '', !on ? 'black' : m.mute[c] ? 'red' : 'green')}
-    ${knob(`level_${c}`, m.level_db[c] ?? 0, -40, 12, 0.5, 'LEVEL', 'white')}
+    ${knob(`level_${c}`, m.level_db[c] ?? 0, -40, 12, 0.5, 'TRIM', 'white')}
     ${dotName(`${(m.level_db[c] ?? 0).toFixed(1)}`, 5)}
     ${knob(`delay_${c}`, m.delay_ms[c] ?? 0, 0, MAX_OUT_DELAY_MS, 0.1, 'DELAY', 'yellow')}
     ${dotName(`${(m.delay_ms[c] ?? 0).toFixed(1)}`, 5)}

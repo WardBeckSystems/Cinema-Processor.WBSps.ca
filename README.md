@@ -4,7 +4,7 @@
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
 | **M419 Cinema Processor** | STEREO SURROUND TO 5.1 … 7.2.4 | [#cinema](https://xtm.wbsps.ca/#cinema) | new module | [wbs-cinema](https://github.com/WardBeckSystems/M419-Cinema-Processor.WBSps.ca/tree/main/rust/src) |
-| **M419 Cinema Processor Outputs** | LEVEL, DELAY AND MUTE OF EACH OUTPUT | [#cinema](https://xtm.wbsps.ca/#cinema) | new module | [wbs-cinema](https://github.com/WardBeckSystems/M419-Cinema-Processor.WBSps.ca/tree/main/rust/src) |
+| **M419 Cinema Processor Outputs** | TRIM, DELAY AND MUTE OF EACH OUTPUT | [#cinema](https://xtm.wbsps.ca/#cinema) | new module | [wbs-cinema](https://github.com/WardBeckSystems/M419-Cinema-Processor.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 A screening room's processor for the Ward-Beck XTM and the Ward-Beck Audio Tap, and the part of it a broadcaster
@@ -57,7 +57,7 @@ Open the XTM at [#cinema](https://xtm.wbsps.ca/#cinema). The [Ward-Beck Audio Ta
 
 **M419 Cinema Processor Outputs**
 
-1. TURN LEVEL to match the other loudspeakers.
+1. TURN TRIM to match the other loudspeakers.
 2. TURN DELAY to make a near loudspeaker late.
 3. PUSH MUTE to silence one output.
 4. WATCH the bars move with the sound.
@@ -65,7 +65,7 @@ Open the XTM at [#cinema](https://xtm.wbsps.ca/#cinema). The [Ward-Beck Audio Ta
 
 - **An old stereo surround mix:** STEERED, and the FORMAT of the room. Speech goes to C, effects to the surrounds.
 - **A mix that is already 5.1 or more:** THROUGH. The FORMAT folds it down, or shares it out, to the loudspeakers you have.
-- **To align a room:** PINK NOISE on CYCLE goes round the loudspeakers. Set LEVEL until they are equally loud and DELAY
+- **To align a room:** PINK NOISE on CYCLE goes round the loudspeakers. Set TRIM until they are equally loud and DELAY
   until near and far arrive together. Then set the B-chain on the M419B.
 
 With no INPUT the output carries silence, or the pink noise, and stays on the house clock. After a restart of the Tap
@@ -83,13 +83,13 @@ the pink noise is always off.
 | NOISE LEVEL | −60 … 0 dBFS RMS | the noise's level |
 | B-CHAIN | 31 third-octave bands, ±12 dB | per output, on the [M419B B-Chain EQ](https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca) beside it (crate `wbs-bchain`) |
 | DELAY | 0 … 50 ms | per output: the room's alignment |
-| LEVEL, MUTE | −40 … +12 dB | per output |
+| TRIM, MUTE | −40 … +12 dB | per output |
 
 The four steering lamps (L R C S) show where the decoder hears the sound.
 
 The face: the M419 (two units: INPUT, MODE and the steering lamps, FORMAT, SURROUND DELAY, the PINK NOISE ring and
 its big LEVEL knob), then the outputs in pairs, one unit each (L R · C · LFE1 LFE2 · Lss Rss · Lrs Rrs · Ltf Rtf ·
-Ltr Rtr: the pair's bars, each output's LEVEL, DELAY, noise lamp and MUTE; dim when the FORMAT lacks it). The second
+Ltr Rtr: the pair's bars, each output's TRIM, DELAY, noise lamp and MUTE; dim when the FORMAT lacks it). The second
 bucket holds the three M419Bs (FRONT, SURROUND, HEIGHTS).
 
 ## Ins and outs

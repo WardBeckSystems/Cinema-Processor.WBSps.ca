@@ -16,6 +16,10 @@
 .cin-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .cin-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .cin-knob .wr-pan, .cin-knob .wr-pan .wr-elma { width: 32px; height: 32px; }
+/* the silkscreen lines round each knob, in the panel's silk ink (user, 2026-12-18) */
+.cin-dial { position: relative; display: grid; place-items: center; width: 46px; height: 46px; }
+.cin-silk-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cin-silk-ring path { fill: none; stroke: var(--wbs-ink, #e6eaee); stroke-width: 1.1; stroke-linecap: round; }
 /* the steering lamps: lit = the decoder steers there (lit = live) */
 .cin-steers { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
 .cin-steer, .cin-lamp { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.4em; border-radius: 2px; background: #1c1f23; box-shadow: inset 0 0 0 1px #000; opacity: 0.8; }

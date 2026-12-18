@@ -37,6 +37,6 @@ Start the Audio Tap and open the XTM, MONITORING ▸ CINEMA.
 1. INPUT: an archive stereo surround programme. STEERED: dialogue in C, effects in Ls / Rs; the steering lamps follow.
 2. PASSIVE: the image wider and softer.
 3. FORMAT: pick the room's (5.1 … 7.2.4); the outputs it lacks go dim. PINK NOISE CYCLE: the noise walks round
-   the outputs it plays; on the face's bars each reads the same. Set each output's LEVEL and DELAY.
+   the outputs it plays; on the face's bars each reads the same. Set each output's TRIM and DELAY.
 4. B-CHAIN (the M419B, the second bucket): pick an output key, pull a band; FLAT puts it back.
 5. MUTE a channel: its name turns red, its bar falls.
